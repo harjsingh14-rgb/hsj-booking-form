@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>You are booked | HSJ Tuition</title>
+<link rel="icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --navy: #264790; --navy-deep: #1a3370; --sky: #38b6ff; --ink: #14213d; --muted: #5d6b85; --light: #f4f7fc; --border: #dce6f5; --white: #fff; --radius: 14px; --shadow: 0 10px 40px rgba(20, 33, 61, .14); }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); background: var(--light); -webkit-font-smoothing: antialiased; }
+  .wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 20px; }
+  .hero { background: linear-gradient(150deg, var(--navy-deep) 0%, #1e3a7a 55%, var(--navy) 100%); color: var(--white); padding: 18px 0 40px; text-align: center; }
+  .brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 22px; }
+  .brand span { display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 50%; background: var(--white); overflow: hidden; }
+  .brand img { width: 66px; height: 66px; max-width: none; }
+  .brand b { font-weight: 800; font-size: 17px; }
+  .pill { display: inline-block; background: rgba(56, 182, 255, .16); border: 1px solid rgba(56, 182, 255, .45); color: var(--white); border-radius: 99px; padding: 7px 16px; font-weight: 600; font-size: 14.5px; margin: 0 0 16px; }
+  .pill b { color: var(--sky); }
+  h1 { font-size: clamp(30px, 7.6vw, 48px); line-height: 1.08; font-weight: 900; letter-spacing: -.02em; margin: 0 0 12px; text-wrap: balance; }
+  .lede { color: rgba(255, 255, 255, .86); font-size: 17px; max-width: 520px; margin: 0 auto 24px; text-wrap: pretty; }
+  .main-video { max-width: 320px; margin: 0 auto; border-radius: 18px; overflow: hidden; background: #0f1f47; border: 2px solid rgba(255, 255, 255, .16); box-shadow: 0 20px 60px rgba(0, 0, 0, .4); aspect-ratio: 9 / 16; }
+  .main-video[hidden] { display: none; }
+  .main-video video { width: 100%; height: 100%; display: block; object-fit: cover; background: #0f1f47; }
+
+  section { padding: 34px 0 4px; }
+  h2 { font-size: 24px; line-height: 1.2; font-weight: 800; margin: 0 0 6px; text-align: center; text-wrap: balance; }
+  p.sub { color: var(--muted); text-align: center; margin: 0 auto 18px; max-width: 520px; }
+  .todo { display: grid; gap: 12px; }
+  .todo div { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+  .todo b { display: block; font-size: 16.5px; margin-bottom: 3px; }
+  .todo span { color: var(--muted); font-size: 15px; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .card { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: var(--radius); overflow: hidden; cursor: pointer; background: var(--navy-deep); aspect-ratio: 9 / 13; text-align: left; font: inherit; color: var(--white); }
+  .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 33, 61, .15) 0%, rgba(20, 33, 61, .2) 40%, rgba(20, 33, 61, .92) 100%); }
+  .card .num { position: absolute; top: 10px; left: 12px; z-index: 1; font-weight: 900; font-size: 22px; color: var(--sky); text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+  .card .play { position: absolute; top: 10px; right: 10px; z-index: 1; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, .92); display: flex; align-items: center; justify-content: center; }
+  .card .play::before { content: ""; border-style: solid; border-width: 7px 0 7px 11px; border-color: transparent transparent transparent var(--navy); margin-left: 3px; }
+  .card .t { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 1; font-weight: 700; font-size: 15.5px; line-height: 1.25; }
+  .card .d { display: block; font-weight: 500; font-size: 12.5px; color: rgba(255, 255, 255, .78); margin-top: 4px; }
+  .card.watched .play { background: var(--sky); }
+  .card.watched .play::before { content: "\2713"; border: 0; margin: 0; color: var(--navy-deep); font-weight: 900; font-size: 16px; }
+  .card:focus-visible, .x:focus-visible, a:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+  #faq[hidden] { display: none; }
+
+  .ready { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 18px; margin: 0; list-style: none; }
+  .ready li { padding: 12px 0 12px 32px; position: relative; border-bottom: 1px solid var(--border); }
+  .ready li:last-child { border-bottom: 0; }
+  .ready li::before { content: "\2713"; position: absolute; left: 0; top: 12px; width: 22px; height: 22px; border-radius: 50%; background: #e8eefb; color: var(--navy); font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+
+  .reviews { display: grid; gap: 12px; }
+  .review { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin: 0; }
+  .stars { color: #f5a623; letter-spacing: 2px; font-size: 15px; }
+  .review p { margin: 8px 0 10px; font-size: 15.5px; }
+  .review footer { color: var(--muted); font-size: 14px; font-weight: 600; }
+
+  .social { display: block; background: linear-gradient(150deg, var(--navy-deep), var(--navy)); color: var(--white); border-radius: 18px; padding: 24px 22px; text-align: center; text-decoration: none; margin-top: 34px; }
+  .social b { display: block; font-size: 20px; font-weight: 800; }
+  .social span { color: rgba(255, 255, 255, .86); }
+  .signoff { text-align: center; padding: 30px 0 60px; }
+  .signoff p { margin: 0 0 6px; }
+  .signoff .name { font-weight: 800; font-size: 18px; }
+  .signoff small { color: var(--muted); }
+  .signoff a { color: inherit; }
+
+  .modal { position: fixed; inset: 0; z-index: 30; background: rgba(10, 18, 40, .92); display: flex; align-items: center; justify-content: center; padding: 14px; }
+  .modal[hidden] { display: none; }
+  .modal .box { position: relative; height: min(92vh, 860px); aspect-ratio: 9 / 16; max-width: 100%; }
+  .modal video { width: 100%; height: 100%; border-radius: 16px; background: #000; display: block; }
+  .x { position: absolute; top: 8px; right: 8px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .92); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
+  @media (min-width: 700px) { .grid { grid-template-columns: repeat(4, 1fr); } .todo { grid-template-columns: 1fr 1fr; } .reviews { grid-template-columns: repeat(3, 1fr); } .review p { font-size: 14.5px; } .card .t { font-size: 14.5px; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brand"><span><img src="/logo.png" alt="HSJ Tuition" width="66" height="66"></span><b>HSJ Tuition</b></div>
+    <p class="pill" id="pill">You are booked for your free discovery call</p>
+    <h1>Watch this before we speak</h1>
+    <p class="lede">Harj recorded a short video for you, plus answers to the questions parents ask most before the call.</p>
+    <div class="main-video" id="main" hidden></div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <div class="todo">
+        <div><b>1. Accept the calendar invite</b><span>We have emailed you an invite with the Google Meet link. Accept it so the call is in your phone calendar.</span></div>
+        <div><b>2. Got a question before the call?</b><span>We will message you shortly to confirm your call. Reply to that message with anything you want to ask.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" hidden>
+    <div class="wrap">
+      <h2>Answers to the questions parents ask before the call</h2>
+      <p class="sub">You do not need to watch them all. Tap the ones that matter to you.</p>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Have these ready for the call</h2>
+      <p class="sub">It takes 30 minutes and it works best when we can be specific.</p>
+      <ul class="ready">
+        <li>Your teen with you on the call</li>
+        <li>Their most recent Chemistry mock or test result</li>
+        <li>Their exam board, if you know it</li>
+        <li>The grade and course they are aiming for</li>
+        <li>Somewhere quiet, on a laptop if you can</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>What students say</h2>
+      <p class="sub">From our Google reviews.</p>
+      <div class="reviews">
+        <blockquote class="review"><div class="stars" aria-label="5 stars">★★★★★</div><p>For my December mocks I got around a D grade and the mocks I have just sat this month I managed to get 72%.</p><footer>Ogo, Google review</footer></blockquote>
+        <blockquote class="review"><div class="stars" aria-label="5 stars">★★★★★</div><p>We practise exam questions every session and the tutors explain exactly how examiners think.</p><footer>Jujhar S, Google review</footer></blockquote>
+        <blockquote class="review"><div class="stars" aria-label="5 stars">★★★★★</div><p>Harjinder really helped me get my grades up which allowed me to get into my masters course at university.</p><footer>Grace Younger, Google review</footer></blockquote>
+      </div>
+      <a class="social" href="https://www.instagram.com/hsjtuition" target="_blank" rel="noopener"><b>@hsjtuition</b><span>Free A-Level Chemistry tips on Instagram, TikTok and Facebook</span></a>
+    </div>
+  </section>
+
+  <div class="wrap signoff">
+    <p>We will text and email you before the call. See you then.</p>
+    <p class="name">Harj</p>
+    <small>HSJ Tuition &middot; <a href="/privacy/">Privacy notice</a></small>
+  </div>
+</main>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Video">
+  <div class="box"><button class="x" id="close" type="button" aria-label="Close video">&times;</button><video id="player" controls playsinline preload="none"></video></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var WATCHED = 'hsj_faq_watched', lastFocus = null;
+
+  // Show the call time if they have just booked on this device.
+  try {
+    var saved = JSON.parse(localStorage.getItem('hsj_booking_v1') || 'null');
+    var when = saved && saved.s && saved.s.done && saved.s.done.when;
+    if (when) { var p = $('pill'); p.textContent = 'You are booked for '; var b = document.createElement('b'); b.textContent = when; p.appendChild(b); }
+  } catch (e) {}
+
+  function watched() { try { return JSON.parse(localStorage.getItem(WATCHED) || '[]'); } catch (e) { return []; } }
+  function mark(id) { try { var w = watched(); if (w.indexOf(id) < 0) { w.push(id); localStorage.setItem(WATCHED, JSON.stringify(w)); } } catch (e) {} }
+  var safe = function (f) { return typeof f === 'string' && /^[\w.-]+\.(mp4|jpg|webp)$/.test(f) ? '/booked/videos/' + f : ''; };
+
+  function open(v, card) {
+    lastFocus = card; var pl = $('player');
+    pl.src = safe(v.file); if (safe(v.poster)) pl.poster = safe(v.poster);
+    $('modal').hidden = false; document.body.style.overflow = 'hidden';
+    var pr = pl.play(); if (pr && pr.catch) pr.catch(function () {});
+    mark(v.id); card.classList.add('watched'); $('close').focus();
+  }
+  function close() {
+    var pl = $('player'); pl.pause(); pl.removeAttribute('src'); pl.load();
+    $('modal').hidden = true; document.body.style.overflow = '';
+    if (lastFocus) lastFocus.focus();
+  }
+  $('close').onclick = close;
+  $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('modal').hidden) close(); });
+
+  fetch('/booked/videos.json').then(function (r) { return r.json(); }).then(function (cfg) {
+    var m = cfg.main || {};
+    if (safe(m.file)) {
+      var v = document.createElement('video'); v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = safe(m.file);
+      if (safe(m.poster)) v.poster = safe(m.poster);
+      $('main').appendChild(v); $('main').hidden = false;
+    }
+    var list = (cfg.faqs || []).filter(function (f) { return safe(f.file); }), w = watched();
+    if (!list.length) return;
+    list.forEach(function (f) {
+      var c = document.createElement('button'); c.type = 'button'; c.className = 'card' + (w.indexOf(f.id) >= 0 ? ' watched' : '');
+      if (safe(f.poster)) { var im = document.createElement('img'); im.src = safe(f.poster); im.alt = ''; im.loading = 'lazy'; c.appendChild(im); }
+      var n = document.createElement('span'); n.className = 'num'; n.textContent = f.id; c.appendChild(n);
+      var pl = document.createElement('span'); pl.className = 'play'; pl.setAttribute('aria-hidden', 'true'); c.appendChild(pl);
+      var t = document.createElement('span'); t.className = 't'; t.textContent = f.title;
+      if (f.length) { var d = document.createElement('span'); d.className = 'd'; d.textContent = f.length; t.appendChild(d); }
+      c.appendChild(t); c.onclick = function () { open(f, c); };
+      $('grid').appendChild(c);
+    });
+    $('faq').hidden = false;
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

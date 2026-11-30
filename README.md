@@ -32,6 +32,7 @@ Answers are added to the contact as a note when they book or are ended early, so
 |---|---|
 | `/` | Landing page: headline, video, booking form, reviews |
 | `/form/` | The booking form on its own |
+| `/booked/` | Thank-you page: pre-call video, FAQ videos, what to have ready. Videos are listed in `public/booked/videos.json` |
 | `/privacy/` | Privacy notice linked from the form |
 | `/api/report` | Drop-off report (password) |
 
