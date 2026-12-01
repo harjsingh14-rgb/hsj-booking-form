@@ -26,7 +26,7 @@
       // Browser pixel event, de-duplicated against the server event by the shared event id.
       if (typeof window.fbq === 'function') window.fbq('track', 'Schedule', {}, { eventID: e.data.eventId });
       try { window.dispatchEvent(new CustomEvent('hsj-booked', { detail: e.data })); } catch (err) {}
-      if (e.data.redirect && /^https:\/\//.test(e.data.redirect)) window.location.href = e.data.redirect;
+      if (e.data.redirect) { try { var to = new URL(e.data.redirect, origin); if (to.protocol === 'https:') window.location.href = to.href; } catch (err) {} }
     }
   });
 })();

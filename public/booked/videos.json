@@ -1,15 +1,90 @@
 {
-  "main": { "id": "00", "title": "Watch this first", "file": "", "poster": "" },
+  "main": {
+    "id": "00",
+    "title": "Watch this first",
+    "file": "00.mp4",
+    "poster": "00.jpg"
+  },
   "faqs": [
-    { "id": "01", "title": "Why do students lose marks in Chemistry?", "file": "", "poster": "" },
-    { "id": "02", "title": "How does the programme actually work?", "file": "", "poster": "" },
-    { "id": "03", "title": "Who would actually teach my child?", "file": "", "poster": "" },
-    { "id": "04", "title": "What results do students like mine get?", "file": "", "poster": "" },
-    { "id": "05", "title": "How is this different from other tutors?", "file": "", "poster": "" },
-    { "id": "06", "title": "Why a small group and not 1:1?", "file": "", "poster": "" },
-    { "id": "07", "title": "What happens on the call?", "file": "", "poster": "" },
-    { "id": "08", "title": "How much time does this take?", "file": "", "poster": "" },
-    { "id": "09", "title": "Why start in Year 12?", "file": "", "poster": "" },
-    { "id": "10", "title": "How will I know it's working?", "file": "", "poster": "" }
+    {
+      "id": "01",
+      "title": "Why is my child stuck on a B or C?",
+      "file": "01.mp4",
+      "poster": "01.jpg"
+    },
+    {
+      "id": "02",
+      "title": "How does the programme actually work?",
+      "file": "02.mp4",
+      "poster": "02.jpg"
+    },
+    {
+      "id": "03",
+      "title": "Who would actually teach my child?",
+      "file": "03.mp4",
+      "poster": "03.jpg"
+    },
+    {
+      "id": "04",
+      "title": "What results do students like mine get?",
+      "file": "04.mp4",
+      "poster": "04.jpg"
+    },
+    {
+      "id": "05",
+      "title": "How is this different from other tutors?",
+      "file": "05.mp4",
+      "poster": "05.jpg"
+    },
+    {
+      "id": "06",
+      "title": "Why a small group and not 1:1?",
+      "file": "06.mp4",
+      "poster": "06.jpg"
+    },
+    {
+      "id": "07",
+      "title": "What happens on the call?",
+      "file": "07.mp4",
+      "poster": "07.jpg"
+    },
+    {
+      "id": "08",
+      "title": "How much time does this take?",
+      "file": "08.mp4",
+      "poster": "08.jpg"
+    },
+    {
+      "id": "09",
+      "title": "Why start in Year 12?",
+      "file": "09.mp4",
+      "poster": "09.jpg"
+    },
+    {
+      "id": "10",
+      "title": "How will I know it's working?",
+      "file": "10.mp4",
+      "poster": "10.jpg"
+    }
+  ],
+  "stories": [
+    {
+      "id": "mohan",
+      "title": "Mohan's story",
+      "file": "mohan.mp4",
+      "poster": "mohan.jpg"
+    },
+    {
+      "id": "arjan",
+      "title": "Arjan's story",
+      "file": "arjan.mp4",
+      "poster": "arjan.jpg"
+    },
+    {
+      "id": "eshan",
+      "title": "Eshan's story",
+      "file": "eshan.mp4",
+      "poster": "eshan.jpg"
+    }
   ]
 }

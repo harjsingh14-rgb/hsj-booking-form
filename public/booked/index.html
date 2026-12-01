@@ -36,18 +36,16 @@
   .todo span { color: var(--muted); font-size: 15px; }
 
   .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  .card { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: var(--radius); overflow: hidden; cursor: pointer; background: var(--navy-deep); aspect-ratio: 9 / 13; text-align: left; font: inherit; color: var(--white); }
+  .card { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: var(--radius); overflow: hidden; cursor: pointer; background: var(--navy-deep); aspect-ratio: 9 / 16; text-align: left; font: inherit; color: var(--white); }
   .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 33, 61, .15) 0%, rgba(20, 33, 61, .2) 40%, rgba(20, 33, 61, .92) 100%); }
-  .card .num { position: absolute; top: 10px; left: 12px; z-index: 1; font-weight: 900; font-size: 22px; color: var(--sky); text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
-  .card .play { position: absolute; top: 10px; right: 10px; z-index: 1; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, .92); display: flex; align-items: center; justify-content: center; }
+  .card .play { position: absolute; bottom: 12px; right: 12px; z-index: 1; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, .92); display: flex; align-items: center; justify-content: center; }
   .card .play::before { content: ""; border-style: solid; border-width: 7px 0 7px 11px; border-color: transparent transparent transparent var(--navy); margin-left: 3px; }
-  .card .t { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 1; font-weight: 700; font-size: 15.5px; line-height: 1.25; }
-  .card .d { display: block; font-weight: 500; font-size: 12.5px; color: rgba(255, 255, 255, .78); margin-top: 4px; }
+  .card .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .card.watched .play { background: var(--sky); }
   .card.watched .play::before { content: "\2713"; border: 0; margin: 0; color: var(--navy-deep); font-weight: 900; font-size: 16px; }
   .card:focus-visible, .x:focus-visible, a:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
-  #faq[hidden] { display: none; }
+  #faq[hidden], #stories[hidden] { display: none; }
+  .grid.three { grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
   .ready { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 18px; margin: 0; list-style: none; }
   .ready li { padding: 12px 0 12px 32px; position: relative; border-bottom: 1px solid var(--border); }
@@ -74,7 +72,7 @@
   .modal .box { position: relative; height: min(92vh, 860px); aspect-ratio: 9 / 16; max-width: 100%; }
   .modal video { width: 100%; height: 100%; border-radius: 16px; background: #000; display: block; }
   .x { position: absolute; top: 8px; right: 8px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .92); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
-  @media (min-width: 700px) { .grid { grid-template-columns: repeat(4, 1fr); } .todo { grid-template-columns: 1fr 1fr; } .reviews { grid-template-columns: repeat(3, 1fr); } .review p { font-size: 14.5px; } .card .t { font-size: 14.5px; } }
+  @media (min-width: 700px) {   .grid { grid-template-columns: repeat(5, 1fr); } .grid.three { grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 620px; margin: 0 auto; } .todo { grid-template-columns: 1fr 1fr; } .reviews { grid-template-columns: repeat(3, 1fr); } .review p { font-size: 14.5px; } }
 </style>
 </head>
 <body>
@@ -104,6 +102,14 @@
       <h2>Answers to the questions parents ask before the call</h2>
       <p class="sub">You do not need to watch them all. Tap the ones that matter to you.</p>
       <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section id="stories" hidden>
+    <div class="wrap">
+      <h2>Hear it from our students</h2>
+      <p class="sub">In their own words.</p>
+      <div class="grid three" id="story-grid"></div>
     </div>
   </section>
 
@@ -185,19 +191,21 @@
       if (safe(m.poster)) v.poster = safe(m.poster);
       $('main').appendChild(v); $('main').hidden = false;
     }
-    var list = (cfg.faqs || []).filter(function (f) { return safe(f.file); }), w = watched();
-    if (!list.length) return;
-    list.forEach(function (f) {
-      var c = document.createElement('button'); c.type = 'button'; c.className = 'card' + (w.indexOf(f.id) >= 0 ? ' watched' : '');
-      if (safe(f.poster)) { var im = document.createElement('img'); im.src = safe(f.poster); im.alt = ''; im.loading = 'lazy'; c.appendChild(im); }
-      var n = document.createElement('span'); n.className = 'num'; n.textContent = f.id; c.appendChild(n);
-      var pl = document.createElement('span'); pl.className = 'play'; pl.setAttribute('aria-hidden', 'true'); c.appendChild(pl);
-      var t = document.createElement('span'); t.className = 't'; t.textContent = f.title;
-      if (f.length) { var d = document.createElement('span'); d.className = 'd'; d.textContent = f.length; t.appendChild(d); }
-      c.appendChild(t); c.onclick = function () { open(f, c); };
-      $('grid').appendChild(c);
-    });
-    $('faq').hidden = false;
+    function build(items, gridId, sectionId, numbered) {
+      var list = (items || []).filter(function (f) { return safe(f.file); }), w = watched();
+      if (!list.length) return;
+      list.forEach(function (f) {
+        var c = document.createElement('button'); c.type = 'button'; c.className = 'card' + (w.indexOf(f.id) >= 0 ? ' watched' : '');
+        c.setAttribute('aria-label', 'Play video: ' + (numbered ? f.id + ', ' : '') + f.title);
+        if (safe(f.poster)) { var im = document.createElement('img'); im.src = safe(f.poster); im.alt = ''; im.loading = 'lazy'; c.appendChild(im); }
+        var pl = document.createElement('span'); pl.className = 'play'; pl.setAttribute('aria-hidden', 'true'); c.appendChild(pl);
+        c.onclick = function () { open(f, c); };
+        $(gridId).appendChild(c);
+      });
+      $(sectionId).hidden = false;
+    }
+    build(cfg.faqs, 'grid', 'faq', true);
+    build(cfg.stories, 'story-grid', 'stories', false);
   }).catch(function () {});
 })();
 </script>
