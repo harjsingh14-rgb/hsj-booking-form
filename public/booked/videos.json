@@ -86,5 +86,127 @@
       "file": "eshan.mp4",
       "poster": "eshan.jpg"
     }
+  ],
+  "wall": [
+    {
+      "file": "01.jpg",
+      "name": "Priya Choubey",
+      "w": 900,
+      "h": 255
+    },
+    {
+      "file": "02.jpg",
+      "name": "Dhruval Sakariya",
+      "w": 900,
+      "h": 218
+    },
+    {
+      "file": "03.jpg",
+      "name": "Hardeep Singh",
+      "w": 900,
+      "h": 246
+    },
+    {
+      "file": "04.jpg",
+      "name": "Becky Mathews",
+      "w": 900,
+      "h": 459
+    },
+    {
+      "file": "05.jpg",
+      "name": "Ogo",
+      "w": 900,
+      "h": 390
+    },
+    {
+      "file": "06.jpg",
+      "name": "C P",
+      "w": 900,
+      "h": 438
+    },
+    {
+      "file": "07.jpg",
+      "name": "Louise Jones",
+      "w": 900,
+      "h": 261
+    },
+    {
+      "file": "08.jpg",
+      "name": "Ash Y",
+      "w": 900,
+      "h": 339
+    },
+    {
+      "file": "09.jpg",
+      "name": "Jujhar S",
+      "w": 900,
+      "h": 544
+    },
+    {
+      "file": "10.jpg",
+      "name": "Shara R",
+      "w": 900,
+      "h": 376
+    },
+    {
+      "file": "11.jpg",
+      "name": "Arjan Basra",
+      "w": 900,
+      "h": 306
+    },
+    {
+      "file": "12.jpg",
+      "name": "Saima",
+      "w": 900,
+      "h": 304
+    },
+    {
+      "file": "13.jpg",
+      "name": "yeexl",
+      "w": 900,
+      "h": 237
+    },
+    {
+      "file": "14.jpg",
+      "name": "Mohan Soor",
+      "w": 900,
+      "h": 230
+    },
+    {
+      "file": "15.jpg",
+      "name": "imtisam arshe",
+      "w": 900,
+      "h": 205
+    },
+    {
+      "file": "16.jpg",
+      "name": "Grace Younger",
+      "w": 900,
+      "h": 254
+    },
+    {
+      "file": "17.jpg",
+      "name": "Sabia Shaheen",
+      "w": 900,
+      "h": 273
+    },
+    {
+      "file": "18.jpg",
+      "name": "Jetinder Sangha",
+      "w": 900,
+      "h": 226
+    },
+    {
+      "file": "19.jpg",
+      "name": "Dennis Vehbi",
+      "w": 900,
+      "h": 201
+    },
+    {
+      "file": "20.jpg",
+      "name": "Neha Dheensa",
+      "w": 900,
+      "h": 251
+    }
   ]
 }

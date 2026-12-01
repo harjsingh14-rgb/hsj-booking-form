@@ -52,6 +52,9 @@
   .ready li:last-child { border-bottom: 0; }
   .ready li::before { content: "\2713"; position: absolute; left: 0; top: 12px; width: 22px; height: 22px; border-radius: 50%; background: #e8eefb; color: var(--navy); font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
 
+  .wall { columns: 1; column-gap: 12px; }
+  .wall img { width: 100%; height: auto; display: block; border-radius: 12px; margin: 0 0 12px; break-inside: avoid; background: #202124; }
+  #wall-block[hidden] { display: none; }
   .reviews { display: grid; gap: 12px; }
   .review { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin: 0; }
   .stars { color: #f5a623; letter-spacing: 2px; font-size: 15px; }
@@ -72,7 +75,7 @@
   .modal .box { position: relative; height: min(92vh, 860px); aspect-ratio: 9 / 16; max-width: 100%; }
   .modal video { width: 100%; height: 100%; border-radius: 16px; background: #000; display: block; }
   .x { position: absolute; top: 8px; right: 8px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .92); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
-  @media (min-width: 700px) {   .grid { grid-template-columns: repeat(5, 1fr); } .grid.three { grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 620px; margin: 0 auto; } .todo { grid-template-columns: 1fr 1fr; } .reviews { grid-template-columns: repeat(3, 1fr); } .review p { font-size: 14.5px; } }
+  @media (min-width: 700px) {   .grid { grid-template-columns: repeat(5, 1fr); } .grid.three { grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 620px; margin: 0 auto; } .todo { grid-template-columns: 1fr 1fr; } .wall { columns: 2; } .reviews { grid-template-columns: repeat(3, 1fr); } .review p { font-size: 14.5px; } }
 </style>
 </head>
 <body>
@@ -129,12 +132,11 @@
 
   <section>
     <div class="wrap">
-      <h2>What students say</h2>
-      <p class="sub">From our Google reviews.</p>
-      <div class="reviews">
-        <blockquote class="review"><div class="stars" aria-label="5 stars">★★★★★</div><p>For my December mocks I got around a D grade and the mocks I have just sat this month I managed to get 72%.</p><footer>Ogo, Google review</footer></blockquote>
-        <blockquote class="review"><div class="stars" aria-label="5 stars">★★★★★</div><p>We practise exam questions every session and the tutors explain exactly how examiners think.</p><footer>Jujhar S, Google review</footer></blockquote>
-        <blockquote class="review"><div class="stars" aria-label="5 stars">★★★★★</div><p>Harjinder really helped me get my grades up which allowed me to get into my masters course at university.</p><footer>Grace Younger, Google review</footer></blockquote>
+      <div id="wall-block" hidden>
+        <h2>What parents and students say</h2>
+        <p class="sub">Straight from our Google reviews. Every one is 5 stars.</p>
+        <div class="wall" id="wall"></div>
+        <p class="sub" style="margin-top:16px"><a href="https://www.google.com/search?q=HSJ+Tuition+reviews" target="_blank" rel="noopener" style="color:inherit;font-weight:600">Read all our reviews on Google</a></p>
       </div>
       <a class="social" href="https://www.instagram.com/hsjtuition" target="_blank" rel="noopener"><b>@hsjtuition</b><span>Free A-Level Chemistry tips on Instagram, TikTok and Facebook</span></a>
     </div>
@@ -206,6 +208,13 @@
     }
     build(cfg.faqs, 'grid', 'faq', true);
     build(cfg.stories, 'story-grid', 'stories', false);
+    var wall = (cfg.wall || []).filter(function (x) { return /^[\w.-]+\.jpg$/.test(x.file || ''); });
+    wall.forEach(function (x) {
+      var im = document.createElement('img'); im.src = '/booked/wall/' + x.file; im.loading = 'lazy'; im.decoding = 'async';
+      if (x.w && x.h) { im.width = x.w; im.height = x.h; }
+      im.alt = '5 star Google review from ' + x.name; $('wall').appendChild(im);
+    });
+    if (wall.length) $('wall-block').hidden = false;
   }).catch(function () {});
 })();
 </script>
