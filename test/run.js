@@ -5,13 +5,18 @@ process.env.GHL_API_KEY = 'test-key'; process.env.GHL_LOCATION_ID = 'loc1'; proc
 process.env.FORM_SECRET = 'test-secret'; process.env.META_PIXEL_ID = '123'; process.env.META_ACCESS_TOKEN = 'tok';
 process.env.BOOKING_WINDOW_HOURS = '48'; process.env.MIN_NOTICE_HOURS = '2';
 
-const calls = []; let freeSlots = {}; let apptStatus = 200;
+const calls = []; let freeSlots = {}; let apptStatus = 200; let splitContact = false; let upsertStatus = 200; let tagStatus = 200;
 global.fetch = async (url, opts = {}) => {
   const u = new URL(String(url)); const body = opts.body ? JSON.parse(opts.body) : null;
   calls.push({ method: opts.method || 'GET', host: u.host, path: u.pathname, query: Object.fromEntries(u.searchParams), body, headers: opts.headers || {} });
   const json = (status, data) => ({ ok: status < 300, status, text: async () => JSON.stringify(data) });
   if (u.host === 'graph.facebook.com') return json(200, { events_received: 1 });
-  if (u.pathname === '/contacts/upsert') return json(200, { new: true, contact: { id: 'c1' } });
+  if (u.pathname === '/contacts/upsert') {
+    if (upsertStatus !== 200) return json(upsertStatus, { message: 'nope' });
+    if (splitContact && body.email && body.phone) return json(400, { message: 'This location does not allow duplicated contacts.' });
+    return json(200, { new: !splitContact, contact: { id: splitContact ? 'c-email' : 'c1' } });
+  }
+  if (u.pathname.endsWith('/tags') && tagStatus !== 200) return json(tagStatus, { message: 'no scope' });
   if (u.pathname.endsWith('/free-slots')) return json(200, freeSlots);
   if (u.pathname === '/calendars/events/appointments') return json(apptStatus, apptStatus === 200 ? { id: 'a1' } : { message: 'The slot you have selected is no longer available.' });
   return json(200, {});
@@ -83,6 +88,20 @@ test('step 1 saves the contact straight away and tags it started', async () => {
   const up = calls.find((c) => c.path === '/contacts/upsert');
   assert.equal(up.body.phone, '+447700900123'); assert.equal(up.body.locationId, 'loc1'); assert.equal(up.headers.Authorization, 'Bearer test-key');
   assert.deepEqual(calls.find((c) => c.path === '/contacts/c1/tags').body.tags, ['booking-form-started']);
+});
+test('email on one contact and phone on another still gets through, matched on email with the phone noted', async () => {
+  calls.length = 0; splitContact = true;
+  const r = await run(lead, { body: { name: 'Test Parent', email: 'parent@example.com', phone: '07700 900123' } });
+  splitContact = false;
+  assert.equal(r.status, 200); assert.equal(token.verify(r.data.token).cid, 'c-email');
+  const ups = calls.filter((c) => c.path === '/contacts/upsert'); assert.equal(ups.length, 2); assert.ok(ups[1].body.email && !ups[1].body.phone);
+  assert.ok(calls.find((c) => c.path === '/contacts/c-email/notes').body.body.includes('+447700900123'));
+});
+test('a tagging failure does not block the parent; a save failure shows a code', async () => {
+  tagStatus = 403; let r = await run(lead, { body: { name: 'Test Parent', email: 'parent@example.com', phone: '07700 900123' } }); tagStatus = 200;
+  assert.equal(r.status, 200);
+  upsertStatus = 401; r = await run(lead, { body: { name: 'Test Parent', email: 'parent@example.com', phone: '07700 900123' } }); upsertStatus = 200;
+  assert.equal(r.status, 502); assert.equal(r.data.ref, 'C401');
 });
 test('bots that fill the hidden field never reach the CRM', async () => {
   calls.length = 0;

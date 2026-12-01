@@ -256,7 +256,7 @@
     api('/api/lead', body).then(function (r) {
       if (r.ok && r.data.token) { state.token = r.data.token; state.contact = { name: body.name, email: body.email, phone: body.phone }; show(2); }
       else if (r.data.errors) { Object.keys(r.data.errors).forEach(function (k) { setErr(k, r.data.errors[k]); }); }
-      else setErr('form1', r.data.error || 'Something went wrong. Please try again.');
+      else setErr('form1', (r.data.error || 'Something went wrong. Please try again.') + (r.data.ref ? ' (code ' + r.data.ref + ')' : ''));
     }).catch(function () { setErr('form1', 'Please check your connection and try again.'); })
       .then(function () { busy = false; btn.disabled = false; btn.textContent = 'Continue'; resize(); });
   });

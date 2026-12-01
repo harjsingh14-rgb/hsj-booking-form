@@ -17,11 +17,16 @@ module.exports = async (req, res) => {
   let contact;
   try {
     contact = await ghl.upsertContact(c.value);
-    await ghl.addTags(contact.id, [config.tags.started]);
   } catch (e) {
     console.error('lead failed', e.message, e.data ? JSON.stringify(e.data).slice(0, 300) : '');
-    return send(res, 502, { error: 'We could not save your details just now. Please try again.' });
+    // ref is a non-sensitive code that says which step failed, to make problems quick to diagnose.
+    return send(res, 502, { error: 'We could not save your details just now. Please try again.', ref: 'C' + (e.status || 0) });
   }
+  // Tagging and notes must never block the parent from carrying on.
+  const extras = [ghl.addTags(contact.id, [config.tags.started])];
+  if (contact.matchedOn === 'email') extras.push(ghl.addNote(contact.id, 'Booking form: phone given was ' + c.value.phone + ' (that number is on a different contact)'));
+  if (contact.matchedOn === 'phone') extras.push(ghl.addNote(contact.id, 'Booking form: email given was ' + c.value.email + ' (that email is on a different contact)'));
+  (await Promise.allSettled(extras)).forEach(function (r) { if (r.status === 'rejected') console.error('lead extra failed', r.reason && r.reason.message); });
   const prev = token.verify(b.token);
   const sid = prev && prev.cid === contact.id ? prev.sid : crypto.randomUUID();
   const t = b.tracking || {};
