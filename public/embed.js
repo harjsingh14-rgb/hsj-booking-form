@@ -21,7 +21,7 @@
   mount.appendChild(frame);
   window.addEventListener('message', function (e) {
     if (e.origin !== origin || !e.data) return;
-    if (e.data.type === 'hsj-booking-height' && e.data.height) frame.style.height = Math.ceil(e.data.height) + 4 + 'px';
+    if (e.data.type === 'hsj-booking-height' && e.data.height > 0 && e.data.height < 5000) { frame.style.minHeight = '0'; frame.style.height = Math.ceil(e.data.height) + 'px'; }
     if (e.data.type === 'hsj-booking-booked') {
       // Browser pixel event, de-duplicated against the server event by the shared event id.
       if (typeof window.fbq === 'function') window.fbq('track', 'Schedule', {}, { eventID: e.data.eventId });

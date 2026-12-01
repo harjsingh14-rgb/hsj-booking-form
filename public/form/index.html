@@ -168,7 +168,9 @@
     return t;
   }
   function tell(msg) { try { if (window.parent !== window) window.parent.postMessage(msg, '*'); } catch (e) {} }
-  function resize() { tell({ type: 'hsj-booking-height', height: document.documentElement.scrollHeight }); }
+  // Report the height of the form itself. The page height would include the frame's own height and grow without end.
+  var lastH = 0;
+  function resize() { var h = Math.ceil($('app').getBoundingClientRect().height) + 12; if (h === lastH) return; lastH = h; tell({ type: 'hsj-booking-height', height: h }); }
   function setErr(id, msg) { var el = $('e-' + id); if (el) el.textContent = msg || ''; }
   function clearErrs() { Array.prototype.forEach.call(document.querySelectorAll('.err'), function (e) { e.textContent = ''; }); }
 
