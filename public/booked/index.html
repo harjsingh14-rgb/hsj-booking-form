@@ -54,7 +54,7 @@
 
   .wall { columns: 1; column-gap: 12px; }
   .wall img { width: 100%; height: auto; display: block; border-radius: 12px; margin: 0 0 12px; break-inside: avoid; background: #202124; }
-  #wall-block[hidden] { display: none; }
+  #wall-block[hidden], #msgs-block[hidden] { display: none; }
   .reviews { display: grid; gap: 12px; }
   .review { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin: 0; }
   .stars { color: #f5a623; letter-spacing: 2px; font-size: 15px; }
@@ -127,6 +127,14 @@
         <li>The grade and course they are aiming for</li>
         <li>Somewhere quiet, on a laptop if you can</li>
       </ul>
+    </div>
+  </section>
+
+  <section id="msgs-block" hidden>
+    <div class="wrap">
+      <h2>The messages we wait for</h2>
+      <p class="sub">Straight from our student community, after mocks and tests.</p>
+      <div class="wall" id="msgs"></div>
     </div>
   </section>
 
@@ -208,13 +216,17 @@
     }
     build(cfg.faqs, 'grid', 'faq', true);
     build(cfg.stories, 'story-grid', 'stories', false);
-    var wall = (cfg.wall || []).filter(function (x) { return /^[\w.-]+\.jpg$/.test(x.file || ''); });
-    wall.forEach(function (x) {
-      var im = document.createElement('img'); im.src = '/booked/wall/' + x.file; im.loading = 'lazy'; im.decoding = 'async';
-      if (x.w && x.h) { im.width = x.w; im.height = x.h; }
-      im.alt = '5 star Google review from ' + x.name; $('wall').appendChild(im);
-    });
-    if (wall.length) $('wall-block').hidden = false;
+    function pics(items, dir, gridId, blockId, altFor) {
+      var list = (items || []).filter(function (x) { return /^[\w.-]+\.jpg$/.test(x.file || ''); });
+      list.forEach(function (x) {
+        var im = document.createElement('img'); im.src = '/booked/' + dir + '/' + x.file; im.loading = 'lazy'; im.decoding = 'async';
+        if (x.w && x.h) { im.width = x.w; im.height = x.h; }
+        im.alt = altFor(x); $(gridId).appendChild(im);
+      });
+      if (list.length) $(blockId).hidden = false;
+    }
+    pics(cfg.messages, 'messages', 'msgs', 'msgs-block', function (x) { return 'Message from our student community. ' + (x.alt || ''); });
+    pics(cfg.wall, 'wall', 'wall', 'wall-block', function (x) { return '5 star Google review from ' + x.name; });
   }).catch(function () {});
 })();
 </script>
