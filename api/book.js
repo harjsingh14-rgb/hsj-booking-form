@@ -28,7 +28,7 @@ module.exports = async (req, res) => {
   const when = slots.longLabel(start);
   let appt;
   try {
-    appt = await ghl.createAppointment({ contactId: s.cid, startTime: start, title: 'Discovery Call: ' + [s.fn, s.ln].filter(Boolean).join(' ') + ' (' + a.value.teenName + ', ' + a.value.yearGroup + ')' });
+    appt = await ghl.createAppointment({ contactId: s.cid, startTime: start, title: 'HSJ Tuition | Discovery Call with ' + s.fn + ' (' + a.value.teenName + ', ' + a.value.yearGroup + ')' });
   } catch (e) {
     console.error('book failed', e.message, e.data ? JSON.stringify(e.data).slice(0, 300) : '');
     if (e.status === 400 || e.status === 409 || e.status === 422) return send(res, 409, { error: 'slot_unavailable', days: slots.group(free.filter((x) => x !== start)) });
