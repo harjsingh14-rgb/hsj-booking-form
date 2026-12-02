@@ -34,7 +34,6 @@
   .opt[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { min-width: 48px; font: inherit; font-weight: 600; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); cursor: pointer; }
-  .hint { color: var(--muted, #5d6b85); font-size: 13px; margin: 6px 0 0; }
   .chip[aria-pressed=true] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
   .primary { width: 100%; margin-top: 20px; font: inherit; font-weight: 700; font-size: 17px; padding: 15px; border: 0; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink); cursor: pointer; }
   .primary[disabled] { opacity: .55; cursor: default; }
@@ -86,10 +85,6 @@
     <label class="f">Year group</label>
     <div class="chips" id="c-yearGroup"></div>
     <p class="err" id="e-yearGroup" role="alert"></p>
-    <label class="f">Exam board</label>
-    <div class="chips" id="c-examBoard"></div>
-    <p class="hint">Other includes OCR B, WJEC, Eduqas, CCEA and international boards. Their teacher can tell you if you are not sure.</p>
-    <p class="err" id="e-examBoard" role="alert"></p>
     <label class="f">Current Chemistry grade</label>
     <div class="chips" id="c-currentGrade"></div>
     <p class="err" id="e-currentGrade" role="alert"></p>
@@ -236,9 +231,7 @@
     state.dq = reason;
     $('dq-text').textContent = reason === 'attend'
       ? 'The call only works with both you and your teen there, so we cannot book it just yet. When you can both make it, come back to this page and pick a time.'
-      : reason === 'board'
-        ? 'At the moment we teach AQA, OCR A and Edexcel A-Level Chemistry, so we are not the right fit for your teen\'s course. If it turns out they are on one of those boards, you are welcome to come back to this page and book.'
-        : 'Thanks for being upfront. It sounds like now is not the right time, so we will not book a call. If that changes, you are welcome to come back to this page.';
+      : 'Thanks for being upfront. It sounds like now is not the right time, so we will not book a call. If that changes, you are welcome to come back to this page.';
     show('dq');
   }
 
@@ -291,7 +284,6 @@
     var a = state.answers, bad = false, g = cfg.grades;
     if (a.teenName.length < 2) { setErr('teenName', "Please enter your teen's first name."); bad = true; }
     if (!a.yearGroup) { setErr('yearGroup', 'Please choose a year group.'); bad = true; }
-    if (!a.examBoard) { setErr('examBoard', 'Please choose an exam board.'); bad = true; }
     if (!a.currentGrade) { setErr('currentGrade', 'Please choose their current grade.'); bad = true; }
     if (!a.targetGrade) { setErr('targetGrade', 'Please choose their target grade.'); bad = true; }
     if (a.currentGrade && a.targetGrade && g.indexOf(a.targetGrade) > g.indexOf(a.currentGrade)) { setErr('targetGrade', 'The target grade should be the same as or higher than the current grade.'); bad = true; }
@@ -300,7 +292,6 @@
     progress(2).then(function (r) {
       busy = false; if (!r) return;
       if (r.data && r.data.errors) { Object.keys(r.data.errors).forEach(function (k) { setErr(k, r.data.errors[k]); }); resize(); return; }
-      if (a.examBoard === 'Other') return endForm('board');
       show(3);
     });
   });
@@ -326,7 +317,7 @@
 
   function start() {
     load();
-    chips('yearGroup', cfg.years); chips('examBoard', cfg.boards || []); chips('currentGrade', cfg.grades); chips('targetGrade', cfg.grades);
+    chips('yearGroup', cfg.years); chips('currentGrade', cfg.grades); chips('targetGrade', cfg.grades);
     options('start', cfg.start, function () { progress(3); show(4); });
     options('invest', cfg.invest, function (v) {
       busy = true; progress(4).then(function () { busy = false; if (v === cfg.invest[cfg.invest.length - 1]) endForm('invest'); else show(5); });
@@ -339,9 +330,7 @@
     if (state.done) return finish(state.done.when);
     if (state.dq) return endForm(state.dq);
     if (!state.token) return show(1);
-    var at = typeof state.step === 'number' ? Math.min(state.step, 7) : 1;
-    if (at > 2 && !state.answers.examBoard) at = 2;
-    show(at);
+    show(typeof state.step === 'number' ? Math.min(state.step, 7) : 1);
   }
 
   api('/api/config').then(function (r) { cfg = r.data; start(); }).catch(function () { setErr('form1', 'The form could not load. Please refresh the page.'); });

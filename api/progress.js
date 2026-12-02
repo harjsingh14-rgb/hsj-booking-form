@@ -26,7 +26,7 @@ module.exports = async (req, res) => {
     if (dq) {
       jobs.push(ghl.addTags(s.cid, [config.tags.dq]));
       jobs.push(ghl.removeTags(s.cid, [config.tags.started]));
-      jobs.push(ghl.addNote(s.cid, ghl.noteFromAnswers(answers, 'Booking form: did not qualify (' + ({ invest: 'not in a position to invest', attend: 'both cannot attend', board: 'exam board we do not teach' }[dq] || dq) + ')')));
+      jobs.push(ghl.addNote(s.cid, ghl.noteFromAnswers(answers, 'Booking form: did not qualify (' + (dq === 'invest' ? 'not in a position to invest' : 'both cannot attend') + ')')));
     }
     await Promise.allSettled(jobs);
   } catch (e) { console.error('progress failed', e.message); }

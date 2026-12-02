@@ -29,7 +29,7 @@ function run(handler, { method = 'POST', body, headers = {} } = {}) {
 }
 const v = require('../lib/validate'); const slots = require('../lib/slots'); const token = require('../lib/token');
 const lead = require('../api/lead'); const progress = require('../api/progress'); const slotsApi = require('../api/slots'); const book = require('../api/book'); const report = require('../api/report');
-const good = { teenName: 'Aman', yearGroup: 'Year 12', examBoard: 'AQA', currentGrade: 'D', targetGrade: 'A', start: v.START[0], invest: v.INVEST[0], attend: v.ATTEND[0] };
+const good = { teenName: 'Aman', yearGroup: 'Year 12', currentGrade: 'D', targetGrade: 'A', start: v.START[0], invest: v.INVEST[0], attend: v.ATTEND[0] };
 const tests = []; const test = (name, fn) => tests.push([name, fn]);
 
 test('phone numbers are checked and tidied', () => {
@@ -57,14 +57,6 @@ test('Year 12 is not screened out; only invest and attendance end the form', () 
   assert.equal(v.disqualified({ ...good, invest: 'Not right now' }), 'invest');
   assert.equal(v.disqualified({ ...good, attend: 'No' }), 'attend');
 });
-test('exam board: AQA, OCR A, Edexcel and Not sure go through; Other ends the form', () => {
-  for (const b of ['AQA', 'OCR A', 'Edexcel', 'Not sure']) assert.strictEqual(v.disqualified({ ...good, examBoard: b }), null);
-  assert.strictEqual(v.disqualified({ ...good, examBoard: 'Other' }), 'board');
-  assert.ok(!v.validateAnswers({ ...good, examBoard: 'WJEC' }).ok);
-  const old = { ...good }; delete old.examBoard;
-  assert.ok(v.validateAnswers(old).ok, 'sessions from before the question still book');
-});
-
 test('slots outside the 2 hour notice and 48 hour window are hidden', () => {
   const now = Date.parse('2026-11-26T09:00:00Z'); const iso = (h) => new Date(now + h * 3600e3).toISOString();
   const list = slots.filter(slots.flatten({ '2026-11-26': { slots: [iso(1), iso(3)] }, '2026-11-28': { slots: [iso(47), iso(49)] }, traceId: 'x' }), now);
