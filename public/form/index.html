@@ -67,6 +67,7 @@
       <p class="err" id="e-email" role="alert"></p>
       <label class="f" for="phone">Mobile number</label>
       <input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="07123 456789">
+      <p class="small" style="margin:6px 0 0">Outside the UK? Start with your country code, for example +353.</p>
       <p class="err" id="e-phone" role="alert"></p>
       <input class="hp" id="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="primary" type="submit">Continue</button>
@@ -160,6 +161,20 @@
     return fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined)
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, ok: r.ok, data: d }; }); });
   }
+  // A saved session can outlive its token. Renew it quietly from the saved details and retry once.
+  function renew() {
+    var c = state.contact || {};
+    if (!c.name || !c.email || !c.phone) return Promise.resolve(false);
+    return api('/api/lead', { name: c.name, email: c.email, phone: c.phone, company: '', token: '', tracking: tracking() })
+      .then(function (r) { if (r.ok && r.data.token) { state.token = r.data.token; save(); return true; } return false; })
+      .catch(function () { return false; });
+  }
+  function session(path, makeBody) {
+    return api(path, makeBody()).then(function (r) {
+      if (r.status !== 401) return r;
+      return renew().then(function (ok) { return ok ? api(path, makeBody()) : r; });
+    });
+  }
   function cookie(name) { var m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; }
   function fbc() { var c = cookie('_fbc'); if (c) return c; var id = qs.get('fbclid'); return id ? 'fb.1.' + Date.now() + '.' + id : ''; }
   function tracking() {
@@ -205,7 +220,7 @@
     });
   }
   function progress(step) {
-    return api('/api/progress', { token: state.token, step: step, answers: state.answers }).then(function (r) {
+    return session('/api/progress', function () { return { token: state.token, step: step, answers: state.answers }; }).then(function (r) {
       if (r.status === 401) { state.token = ''; show(1); setErr('form1', 'Your session timed out. Please confirm your details to carry on.'); return null; }
       return r;
     }).catch(function () { return { ok: false, data: {} }; });
@@ -282,7 +297,7 @@
   $('confirm').addEventListener('click', function () {
     if (busy || !state.slot) return; clearErrs();
     var btn = $('confirm'); busy = true; btn.disabled = true; btn.textContent = 'Booking...';
-    api('/api/book', { token: state.token, answers: state.answers, startTime: state.slot.iso, fbp: cookie('_fbp'), fbc: fbc(), page: tracking().page }).then(function (r) {
+    session('/api/book', function () { return { token: state.token, answers: state.answers, startTime: state.slot.iso, fbp: cookie('_fbp'), fbc: fbc(), page: tracking().page }; }).then(function (r) {
       if (r.ok) {
         state.done = { when: r.data.when }; save();
         tell({ type: 'hsj-booking-booked', eventId: r.data.eventId, redirect: r.data.thankYouUrl || '' });
