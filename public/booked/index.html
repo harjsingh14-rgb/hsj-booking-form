@@ -196,6 +196,22 @@
     if (when) { var p = $('pill'); p.textContent = 'You are booked for '; var b = document.createElement('b'); b.textContent = when; p.appendChild(b); }
   } catch (e) {}
 
+  // Meta pixel, only if they accepted cookies on the booking page. Sends the booking event once.
+  try {
+    if (localStorage.getItem('hsj_cookie_choice') === 'yes') {
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        var id = cfg && cfg.pixelId; if (!/^\d{5,20}$/.test(id || '') || window.fbq) return;
+        var n = window.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+        if (!window._fbq) window._fbq = n; n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+        var sc = document.createElement('script'); sc.async = true; sc.src = 'https://connect.facebook.net/en_US/fbevents.js';
+        document.head.appendChild(sc);
+        window.fbq('init', id); window.fbq('track', 'PageView');
+        var ev = null; try { ev = sessionStorage.getItem('hsj_sched'); sessionStorage.removeItem('hsj_sched'); } catch (e) {}
+        if (ev) window.fbq('track', 'Schedule', {}, { eventID: ev });
+      }).catch(function () {});
+    }
+  } catch (e) {}
+
   function watched() { try { return JSON.parse(localStorage.getItem(WATCHED) || '[]'); } catch (e) { return []; } }
   function mark(id) { try { var w = watched(); if (w.indexOf(id) < 0) { w.push(id); localStorage.setItem(WATCHED, JSON.stringify(w)); } } catch (e) {} }
   var safe = function (f) { return typeof f === 'string' && /^[\w.-]+\.(mp4|jpg|webp)$/.test(f) ? '/booked/videos/' + f : ''; };
