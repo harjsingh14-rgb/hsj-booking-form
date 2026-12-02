@@ -152,6 +152,8 @@
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), s: state })); } catch (e) {} }
   function load() {
+    // ?reset=1 on the page address starts the form from scratch (for testing).
+    if (qs.get('reset')) { try { localStorage.removeItem(KEY); } catch (e) {} return; }
     try {
       var raw = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (raw && raw.s && Date.now() - raw.t < 72 * 3600 * 1000) state = Object.assign(state, raw.s);

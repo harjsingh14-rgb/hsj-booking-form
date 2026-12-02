@@ -9,7 +9,7 @@
   var mount = document.getElementById('hsj-booking');
   if (!mount) return;
   // Pass ad click and campaign details through to the form. No personal data.
-  var keep = ['fbclid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+  var keep = ['reset', 'fbclid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
   var from = new URLSearchParams(location.search), to = new URLSearchParams();
   keep.forEach(function (k) { if (from.get(k)) to.set(k, from.get(k)); });
   to.set('page', location.origin + location.pathname);
