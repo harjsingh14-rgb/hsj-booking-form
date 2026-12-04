@@ -117,7 +117,7 @@
     <div class="wrap">
       <div class="todo">
         <div><b>1. Add the call to your calendar</b><span>We have emailed your confirmation with the Google Meet link. Tap "Add to Google Calendar" in it so the call is saved on your phone.</span></div>
-        <div><b>2. Got a question before the call?</b><span>We will message you shortly to confirm your call. Reply to that message with anything you want to ask.</span></div>
+        <div><b>2. Got a question before the call?</b><span id="todo2">We will message you shortly to confirm your call. Reply to that message with anything you want to ask.</span></div>
       </div>
     </div>
   </section>
@@ -189,8 +189,15 @@
   var $ = function (id) { return document.getElementById(id); };
   var WATCHED = 'hsj_faq_watched', lastFocus = null;
 
+  // /call is the same page for families Neha booked by phone: no saved time, different next step.
+  var setter = /^\/call\/?$/.test(location.pathname);
+  if (setter) {
+    $('pill').textContent = 'Your free discovery call is booked';
+    $('todo2').textContent = 'Reply to our text or WhatsApp with anything you want to ask, and we will get back to you before the call.';
+  }
+
   // Show the call time if they have just booked on this device.
-  try {
+  if (!setter) try {
     var saved = JSON.parse(localStorage.getItem('hsj_booking_v1') || 'null');
     var when = saved && saved.s && saved.s.done && saved.s.done.when;
     if (when) { var p = $('pill'); p.textContent = 'You are booked for '; var b = document.createElement('b'); b.textContent = when; p.appendChild(b); }
