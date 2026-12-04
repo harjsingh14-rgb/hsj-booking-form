@@ -34,7 +34,7 @@ Answers are added to the contact as a note when they book or are ended early, so
 | `/form/` | The booking form on its own |
 | `/booked/` | Thank-you page: pre-call video, FAQ videos, what to have ready. Videos are listed in `public/booked/videos.json` |
 | `/privacy/` | Privacy notice linked from the form |
-| `/api/report` | Drop-off report (password) |
+| `/api/report` | Report: ads, answers, drop-off (password) |
 
 The landing page only loads the Meta pixel after the visitor accepts cookies.
 
@@ -59,9 +59,27 @@ The landing page only loads the Meta pixel after the visitor accepts cookies.
 
    If the Meta pixel is on that page, the embed also fires the browser `Schedule` event with the same event ID as the server event, so Meta counts it once.
 
-## Drop-off report
+## Report
 
-Open `/api/report` on the form's address and enter the `REPORT_KEY`. It shows how many people reached each step, how many were ended early, and bookings by year group. Needs Firebase connected.
+Open `/api/report` on the form's address and enter the `REPORT_KEY`. You stay signed in on that browser for 7 days (changing `REPORT_KEY` signs everyone out). Needs Firebase connected. It shows, for any date range:
+
+| Section | What it shows |
+|---|---|
+| Totals | Started, booked a call, booking rate, ended early, left part way |
+| Ads | The same figures by ad, ad set, campaign and source |
+| Where people drop off | How many reached each step, and why people were ended early |
+| How people answered | Each answer (year group, grades, start date, invest, attend, grades to gain) with its booking rate |
+| When people start | Day of the week and time of day, UK time |
+
+Rates from fewer than 10 people are greyed out. No names or contact details appear on the page.
+
+Ads are matched by the URL parameters set on each ad in Ads Manager (Tracking, URL parameters):
+
+```
+utm_source=meta&utm_medium=paid&utm_campaign={{campaign.name}}&utm_content={{ad.name}}&utm_term={{adset.name}}
+```
+
+Renaming an ad splits its figures into two rows.
 
 ## Testing
 

@@ -28,11 +28,12 @@ module.exports = async (req, res) => {
   if (contact.matchedOn === 'phone') extras.push(ghl.addNote(contact.id, 'Booking form: email given was ' + c.value.email + ' (that email is on a different contact)'));
   (await Promise.allSettled(extras)).forEach(function (r) { if (r.status === 'rejected') console.error('lead extra failed', r.reason && r.reason.message); });
   const prev = token.verify(b.token);
-  const sid = prev && prev.cid === contact.id ? prev.sid : crypto.randomUUID();
+  const same = !!(prev && prev.cid === contact.id);
+  const sid = same ? prev.sid : crypto.randomUUID();
   const t = b.tracking || {};
   await store.save(sid, {
     contactId: contact.id, name: c.value.name, email: c.value.email, phone: c.value.phone, status: 'started', step: 1,
     tracking: { fbclid: str(t.fbclid), utm_source: str(t.utm_source), utm_medium: str(t.utm_medium), utm_campaign: str(t.utm_campaign), utm_content: str(t.utm_content), utm_term: str(t.utm_term), page: str(t.page, 500) },
-  }, { create: !prev });
+  }, { create: !same }); // a new record needs createdAt or the report cannot see it
   send(res, 200, { ok: true, token: token.sign({ sid, cid: contact.id, em: c.value.email, ph: c.value.phone, fn: c.value.firstName, ln: c.value.lastName }) });
 };

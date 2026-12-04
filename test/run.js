@@ -21,10 +21,10 @@ global.fetch = async (url, opts = {}) => {
   if (u.pathname === '/calendars/events/appointments') return json(apptStatus, apptStatus === 200 ? { id: 'a1' } : { message: 'The slot you have selected is no longer available.' });
   return json(200, {});
 };
-function run(handler, { method = 'POST', body, headers = {} } = {}) {
+function run(handler, { method = 'POST', body, headers = {}, url } = {}) {
   return new Promise((resolve) => {
-    const res = { statusCode: 200, headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(text) { let data = text; try { data = JSON.parse(text); } catch (e) {} resolve({ status: this.statusCode, data }); } };
-    handler({ method, body, headers }, res);
+    const res = { statusCode: 200, headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(text) { let data = text; try { data = JSON.parse(text); } catch (e) {} resolve({ status: this.statusCode, data, headers: this.headers }); } };
+    handler({ method, body, headers, url }, res);
   });
 }
 const v = require('../lib/validate'); const slots = require('../lib/slots'); const token = require('../lib/token');
@@ -154,7 +154,65 @@ test('report needs the password and counts drop-off', async () => {
   process.env.REPORT_KEY = 'secret';
   assert.equal((await run(report, { body: { key: 'wrong!' } })).status, 401);
   const s = report.summarise([{ step: 1 }, { step: 4, dqReason: 'invest', answers: { yearGroup: 'Year 13' } }, { step: 7, status: 'booked', answers: { yearGroup: 'Year 12' } }]);
-  assert.equal(s.stages[0].count, 3); assert.equal(s.stages[6].count, 1); assert.equal(s.dq.invest, 1); assert.equal(s.years['Year 12'].booked, 1);
+  assert.equal(s.stages[0].count, 3); assert.equal(s.stages[6].count, 1); assert.equal(s.stages[1].fromPrev, '67%'); assert.equal(s.stages[0].fromPrev, ''); assert.equal(s.dq.invest, 1); assert.equal(s.years['Year 12'].booked, 1);
+});
+test('report dates follow UK time across the clock change; presets and bad dates are handled', () => {
+  const R = require('../lib/report');
+  assert.deepEqual(R.range({ from: '2026-07-01', to: '2026-07-01' }), { from: '2026-07-01', to: '2026-07-01', start: '2026-06-30T23:00:00.000Z', end: '2026-07-01T23:00:00.000Z' });
+  assert.equal(R.range({ from: '2026-12-01', to: '2026-12-01' }).start, '2026-12-01T00:00:00.000Z');
+  assert.equal(R.range({ from: '2026-10-25', to: '2026-10-25' }).end, '2026-10-26T00:00:00.000Z');
+  const now = Date.parse('2026-12-04T12:00:00Z');
+  assert.equal(R.range({ preset: '7' }, now).from, '2026-11-28');
+  assert.equal(R.range({ preset: 'month' }, now).from, '2026-12-01');
+  assert.equal(R.range({ from: 'nonsense' }, now).from, '2026-11-05');
+  assert.equal(R.range({ from: '2026-12-10', to: '2026-12-01' }, now).from, '2026-12-01');
+});
+test('report splits starts and bookings by campaign, ad set and ad, and counts untagged clicks', () => {
+  const tag = (ad, adset) => ({ utm_source: 'meta', utm_campaign: 'Book a Call', utm_term: adset, utm_content: ad });
+  const s = report.summarise([
+    { step: 7, status: 'booked', tracking: tag('Mock grade', 'Parents UK') },
+    { step: 4, status: 'disqualified', dqReason: 'invest', tracking: tag('Mock grade', 'Parents UK') },
+    { step: 2, tracking: tag('Mock grade', 'Parents UK') },
+    { step: 7, status: 'booked', tracking: tag('Mock grade', 'Lookalike') },
+    { step: 1, tracking: { fbclid: 'abc' } },
+    { step: 1 },
+  ]);
+  assert.deepEqual(s.totals, { started: 6, booked: 2, ended: 1, left: 3, rate: '33%' });
+  assert.equal(s.untagged, 2);
+  const ad = s.ads.find((x) => x.label === 'Mock grade' && x.sub === 'Parents UK / Book a Call');
+  assert.deepEqual([ad.started, ad.booked, ad.ended, ad.left, ad.rate], [3, 1, 1, 1, '33%']);
+  assert.equal(s.ads.filter((x) => x.label === 'Mock grade').length, 2, 'same ad name in two ad sets stays separate');
+  assert.equal(s.campaigns.find((x) => x.label === 'Book a Call').started, 4);
+  assert.ok(s.campaigns.some((x) => x.label === 'Meta ad, no tags') && s.campaigns.some((x) => x.label === 'Not from an ad'));
+  assert.equal(s.sources[0].label, 'Meta');
+  assert.deepEqual(s.ads.filter((x) => !x.sub).map((x) => [x.label, x.started]).sort(), [['Meta ad, no tags', 1], ['Not from an ad', 1]]);
+});
+test('report breaks down answers, grade jump, day and time in UK time', () => {
+  const s = report.summarise([
+    { step: 7, status: 'booked', createdAt: '2026-12-07T19:30:00.000Z', answers: good },
+    { step: 3, createdAt: '2026-07-06T08:30:00.000Z', answers: { yearGroup: 'Year 13', currentGrade: 'B', targetGrade: 'A' } },
+  ]);
+  const yr = s.questions.find((x) => x.key === 'yearGroup').rows;
+  assert.deepEqual(yr.map((x) => x.label), ['Year 12', 'Year 13']);
+  const inv = s.questions.find((x) => x.key === 'invest').rows;
+  assert.deepEqual(inv.map((x) => [x.label, x.started]), [[v.INVEST[0], 1], ['Left before this question', 1]]);
+  assert.deepEqual(s.questions.find((x) => x.key === 'jump').rows.map((x) => x.label), ['1 grade', '3 or more grades']);
+  assert.deepEqual(s.days.map((x) => x.label), ['Monday']);
+  assert.equal(s.days[0].started, 2);
+  assert.deepEqual(s.times.map((x) => x.label), ['9am to 12pm', '6pm to 9pm'], '08:30 UTC in July is 9:30 UK time');
+});
+test('report sign-in: right password sets a cookie that opens the report; no names on the page', async () => {
+  process.env.REPORT_KEY = 'secret';
+  const r = await run(report, { body: { key: 'secret', from: '2026-11-01', to: '2026-11-30' } });
+  assert.equal(r.status, 303); assert.equal(r.headers.Location, '/api/report?from=2026-11-01&to=2026-11-30');
+  const c = r.headers['Set-Cookie']; assert.match(c, /^hsj_report=[a-f0-9]{64}; Path=\/api\/report; HttpOnly; Secure/);
+  const signedIn = await run(report, { method: 'GET', url: '/api/report?preset=7', headers: { cookie: c.split(';')[0] } });
+  assert.ok(signedIn.data.includes('Firebase is not connected'));
+  const out = await run(report, { method: 'GET', url: '/api/report', headers: { cookie: 'hsj_report=' + 'a'.repeat(64) } });
+  assert.ok(out.data.includes('Report password') && !out.data.includes('Firebase'));
+  const R = require('../lib/report');
+  const html = R.page(R.summarise([{ name: 'Test Parent', email: 'parent@example.com', step: 2, tracking: { utm_content: '<b>x</b>' } }]), R.range({}));
+  assert.ok(!html.includes('Test Parent') && !html.includes('parent@example.com') && html.includes('&lt;b&gt;x'));
 });
 
 (async () => {

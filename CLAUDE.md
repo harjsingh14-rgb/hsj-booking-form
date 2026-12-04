@@ -6,7 +6,7 @@ Read README.md first for what the form does. This file holds the context that is
 
 - Owner: Harj, HSJ Tuition (A-Level Chemistry tutoring, sub-brand ChemMastery). Agency: KST. Appointment setter: Neha.
 - Live at https://book.hsjtuition.co.uk. Vercel (Pro) auto-deploys on push to `main` of `harjsingh14-rgb/hsj-booking-form`.
-- Push with `git -c push.negotiate=true push origin main`. Run `npm test` first (17 tests, fake GrowthPilot).
+- Push with `git -c push.negotiate=true push origin main`. Run `npm test` first (21 tests, fake GrowthPilot).
 - Harj is not a developer. Explain in plain English, keep replies short, use tables, and never use em dashes.
 
 ## Rules
@@ -25,13 +25,13 @@ What already exists:
 |---|---|---|
 | UTM and fbclid capture | `public/embed.js` (`keep` list), `public/form/index.html` (`tracking()`), `api/lead.js` | Stored with each lead |
 | Per-lead record (step reached, answers, status, dqReason) | `lib/store.js` (Firestore) | Working if `FIREBASE_SERVICE_ACCOUNT` is set in Vercel. Check this first |
-| Drop-off report | `api/report.js` at `/api/report`, password `REPORT_KEY` | Funnel by step, ended-early counts, year group. No ad breakdown yet |
+| Report | `api/report.js` + `lib/report.js` at `/api/report`, password `REPORT_KEY` | Date range; by ad, ad set, campaign, source; answer breakdowns; day and time; funnel |
 | Meta pixel | Dataset "HSJ Tuition", ID 1188195826961883 | Browser PageView and Schedule working. Conversions API token is NOT set (pixel sits under Harj's personal ad account, no business portfolio), so server events are off |
 
 What to build, in rough order:
 
-1. Check the Meta ads carry UTMs that name the campaign, ad set and ad (for example `utm_campaign={{campaign.name}}&utm_content={{ad.name}}&utm_term={{adset.name}}`). If they do not, give Harj the exact URL parameters to paste into each ad. Without this nothing can be attributed.
-2. Extend the report: started, booked, ended-early and booking rate by campaign, ad set and ad; answer breakdowns (year group, current grade, target grade, start date, invest, attend); time of day and day of week; date range picker.
+1. DONE 4 Dec 2026: KST set `utm_source=meta&utm_medium=paid&utm_campaign={{campaign.name}}&utm_content={{ad.name}}&utm_term={{adset.name}}`. Check the Meta ads carry UTMs that name the campaign, ad set and ad (for example `utm_campaign={{campaign.name}}&utm_content={{ad.name}}&utm_term={{adset.name}}`). If they do not, give Harj the exact URL parameters to paste into each ad. Without this nothing can be attributed.
+2. DONE 4 Dec 2026 (`lib/report.js`, `api/report.js`, cookie sign-in for 7 days). Extend the report: started, booked, ended-early and booking rate by campaign, ad set and ad; answer breakdowns (year group, current grade, target grade, start date, invest, attend); time of day and day of week; date range picker.
 3. Outcomes after booking: showed, no-show, closed, revenue. These live in GrowthPilot (appointment status and opportunities). Either pull them through the GrowthPilot API by contact, or let Harj mark them in the dashboard. The workflow API is not enabled for this location, so do not rely on it.
 4. Optional: ad spend per ad, typed in or uploaded as a CSV export from Ads Manager, to show cost per booked call and cost per close.
 
