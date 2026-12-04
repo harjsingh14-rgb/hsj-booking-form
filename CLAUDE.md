@@ -37,7 +37,7 @@ What to build, in rough order:
 
 ## Funnel background worth knowing
 
-- Two Meta campaigns run side by side: the older instant-form "Leads Campaign" (leads land in GrowthPilot, Neha calls them) and "Book a Call | Website" (launched 2 Dec 2026, £20/day, sends traffic here, optimises on Schedule).
+- Two Meta campaigns run side by side: the older instant-form "Leads Campaign" (leads land in GrowthPilot, Neha calls them) and "Book a Call | Website" (launched 2 Dec 2026 at £20/day, raised to £50/day on 4 Dec, sends traffic here, optimises on Schedule).
 - Tags set by the form: `booking-form-started`, `booking-form-booked`, `booking-form-dq`, `bf-year-*`.
 - `/booked/` is the thank-you page for people who self-book. `/call` is the same page for families Neha books by phone (no booking time shown).
 - Texts were failing about half the time (Twilio error 30024) until the number was swapped on 2 Dec 2026. Show-rate data before that date is unreliable.
