@@ -213,22 +213,22 @@ test('report sign-in: right password sets a cookie that opens the report; no con
   const R = require('../lib/report');
   const html = R.page(R.summarise([{ name: 'Test Parent', email: 'parent@example.com', step: 2, tracking: { utm_content: '<b>x</b>' } }]), R.range({}));
   assert.ok(html.includes('Test Parent') && !html.includes('parent@example.com') && html.includes('&lt;b&gt;x'));
-  const noCookie = await run(report, { body: { action: 'names', n_120255061548160184: 'Mock grade' } });
+  const noCookie = await run(report, { body: { action: 'names', n_900000000000000003: 'Mock grade' } });
   assert.equal(noCookie.status, 401);
-  const saved = await run(report, { body: { action: 'names', n_120255061548160184: 'Mock grade', from: '2026-12-01', to: '2026-12-06' }, headers: { cookie: c.split(';')[0] } });
+  const saved = await run(report, { body: { action: 'names', n_900000000000000003: 'Mock grade', from: '2026-12-01', to: '2026-12-06' }, headers: { cookie: c.split(';')[0] } });
   assert.equal(saved.status, 303); assert.equal(saved.headers.Location, '/api/report?from=2026-12-01&to=2026-12-06#ads');
 });
 test('report shows typed names for Meta ID numbers and lists people newest first, without contact details', () => {
-  const ids = { utm_source: 'fb', utm_campaign: '120255060996660184', utm_term: '120255060996680184', utm_content: '120255061548160184' };
+  const ids = { utm_source: 'fb', utm_campaign: '900000000000000001', utm_term: '900000000000000002', utm_content: '900000000000000003' };
   const rows = [
     { name: 'First Parent', email: 'a@example.com', phone: '+447700900001', step: 1, createdAt: '2026-12-05T19:42:00.000Z', tracking: ids },
     { name: 'Second Parent', step: 7, status: 'booked', createdAt: '2026-12-06T09:05:00.000Z', answers: { yearGroup: 'Year 13' }, tracking: ids },
   ];
   let s = report.summarise(rows, {});
   assert.equal(s.ids.length, 3); assert.deepEqual(s.ids.map((x) => x.level), ['Ad', 'Ad set', 'Campaign']);
-  assert.equal(s.ads[0].label, '120255061548160184');
-  s = report.summarise(rows, { '120255061548160184': 'Mock grade video', '120255060996660184': 'Book a Call' });
-  assert.equal(s.ads[0].label, 'Mock grade video'); assert.equal(s.ads[0].sub, '120255060996680184 / Book a Call');
+  assert.equal(s.ads[0].label, '900000000000000003');
+  s = report.summarise(rows, { '900000000000000003': 'Mock grade video', '900000000000000001': 'Book a Call' });
+  assert.equal(s.ads[0].label, 'Mock grade video'); assert.equal(s.ads[0].sub, '900000000000000002 / Book a Call');
   assert.equal(s.campaigns[0].label, 'Book a Call'); assert.equal(s.ids.find((x) => x.level === 'Ad').name, 'Mock grade video');
   assert.deepEqual(s.people.map((x) => [x.name, x.when, x.reached, x.outcome, x.ad]), [
     ['Second Parent', 'Sun 6 Dec, 9:05am', 'Booked', 'Booked a call', 'Mock grade video'],
@@ -277,9 +277,17 @@ test('report summary is in plain English and the copy for KST never includes nam
   assert.ok(p.lines.includes('The biggest drop is after giving their details, before the questions about their teen: 2 of 4 stopped there.'));
   assert.ok(p.copy.startsWith('Booking form, 6 Dec 2026 to 7 Dec 2026') && p.copy.includes('- Video 1: 60 visits, 3 gave details, 1 booked'));
   assert.ok(!/Parent/.test(p.copy), 'no names in the copy');
-  const withIds = R.plain(report.summarise([{ step: 1, tracking: { utm_content: '120255061548160184' } }], {}, []), { from: '2026-12-06', to: '2026-12-06' });
+  const withIds = R.plain(report.summarise([{ step: 1, tracking: { utm_content: '900000000000000003' } }], {}, []), { from: '2026-12-06', to: '2026-12-06' });
   assert.ok(withIds.lines.some((x) => x.startsWith('Some ads show as ID numbers')) && !withIds.copy.includes('Name them under Ads'));
   assert.ok(!p.copy.includes('\u2014') && !p.lines.join(' ').includes('\u2014'), 'no em dashes');
+});
+test('known Meta ID numbers show as names without anyone typing them, and a typed name wins', () => {
+  const ids = { utm_source: 'fb', utm_campaign: '120255060996660184', utm_term: '120255060996680184', utm_content: '120255061548160184' };
+  let s = report.summarise([{ step: 1, tracking: ids }], {});
+  assert.equal(s.ads[0].label, 'Sep 26 Video Ad 1'); assert.equal(s.campaigns[0].label, 'Book a Call, Website');
+  assert.ok(s.ids.every((x) => x.name), 'nothing left to name');
+  s = report.summarise([{ step: 1, tracking: ids }], { '120255061548160184': 'Video 1' });
+  assert.equal(s.ads[0].label, 'Video 1');
 });
 
 (async () => {
