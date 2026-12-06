@@ -65,13 +65,14 @@ Open `/api/report` on the form's address and enter the `REPORT_KEY`. You stay si
 
 | Section | What it shows |
 |---|---|
-| Totals | Started, booked a call, booking rate, ended early, left part way |
-| Ads | The same figures by ad, ad set, campaign and source |
+| Totals | Visits, visit to start rate, started, booked a call, booking rate, ended early, left part way |
+| Ads | Visits, start rate and the same figures by ad, ad set, campaign and source. Meta ID numbers can be given names |
+| People | Each person by name (no email or phone), how far they got, and their ad |
 | Where people drop off | How many reached each step, and why people were ended early |
 | How people answered | Each answer (year group, grades, start date, invest, attend, grades to gain) with its booking rate |
 | When people start | Day of the week and time of day, UK time |
 
-Rates from fewer than 10 people are greyed out. No names or contact details appear on the page.
+Visits are counted by `/api/visit` from the landing page: a daily tally per ad in Firestore (`visitDays`), with no cookies and nothing about the person. Meta link previews are left out. Rates from fewer than 10 people are greyed out. Emails and phone numbers never appear on the page.
 
 Ads are matched by the URL parameters set on each ad in Ads Manager (Tracking, URL parameters):
 

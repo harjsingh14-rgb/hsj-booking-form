@@ -39,11 +39,11 @@ module.exports = async (req, res) => {
 
   const r = report.range(q);
   if (!key || !same(cookieOf(req), ticket(key))) return res.end(report.loginPage({ range: r }));
-  let rows; let names;
-  try { [rows, names] = await Promise.all([store.between(r.start, r.end), store.adNames()]); } catch (e) {
+  let rows; let names; let visits;
+  try { [rows, names, visits] = await Promise.all([store.between(r.start, r.end), store.adNames(), store.visitsBetween(r.from, r.to)]); } catch (e) {
     console.error('report failed', e.message); res.statusCode = 502;
     return res.end(report.loginPage({ range: r }).replace('</form>', '</form><p>Could not read the data just now. Please try again.</p>'));
   }
-  res.end(report.page(rows ? report.summarise(rows, names) : null, r));
+  res.end(report.page(rows ? report.summarise(rows, names, visits) : null, r));
 };
 module.exports.summarise = report.summarise;

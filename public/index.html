@@ -34,6 +34,10 @@
   .lede { text-align: center; color: rgba(255, 255, 255, .86); font-size: 17px; max-width: 560px; margin: 0 auto 26px; text-wrap: pretty; }
   .video { position: relative; width: 100%; padding-bottom: 56.25%; border-radius: var(--radius); overflow: hidden; background: #0f1f47; box-shadow: 0 20px 60px rgba(0, 0, 0, .4); border: 2px solid rgba(255, 255, 255, .14); }
   .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .skip { text-align: center; margin: 0 0 18px; }
+  .skip a { display: inline-block; color: var(--white); border: 1.5px solid rgba(255, 255, 255, .55); border-radius: 10px; padding: 9px 18px; font-weight: 700; font-size: 15px; text-decoration: none; }
+  .skip a:hover { background: rgba(255, 255, 255, .1); }
+  .hint a { color: inherit; text-decoration: none; }
   .hint { text-align: center; margin: 18px 0 0; font-weight: 700; font-size: 15px; color: var(--white); }
   .hint span { color: var(--sky); }
 
@@ -73,11 +77,13 @@
   footer.page p { margin: 0 0 10px; }
   footer.page a { color: inherit; }
 
-  .consent { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 20; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; max-width: 560px; margin: 0 auto; font-size: 14px; }
+  /* Slim bar along the bottom. The page gets the same space underneath while it shows, so it never hides the form. */
+  .consent { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--white); border-top: 1px solid var(--border); box-shadow: 0 -4px 20px rgba(20, 33, 61, .12); padding: 8px max(12px, calc((100% - 720px) / 2)) calc(8px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 1.35; }
   .consent[hidden] { display: none; }
-  .consent p { margin: 0 0 10px; color: var(--ink); }
-  .consent div { display: flex; gap: 8px; }
-  .consent button { flex: 1; font: inherit; font-weight: 700; padding: 10px; border-radius: 10px; cursor: pointer; border: 1.5px solid var(--navy); background: var(--white); color: var(--navy); }
+  body.consent-open { padding-bottom: 72px; }
+  .consent p { margin: 0; flex: 1; color: var(--ink); }
+  .consent div { display: flex; gap: 6px; flex-shrink: 0; }
+  .consent button { font: inherit; font-weight: 700; padding: 7px 12px; border-radius: 8px; cursor: pointer; border: 1.5px solid var(--navy); background: var(--white); color: var(--navy); }
   .consent button.yes { background: var(--navy); color: var(--white); }
 
   @media (min-width: 700px) {
@@ -99,8 +105,9 @@
     <p class="eyebrow">A-Level Chemistry &middot; AQA &middot; OCR A &middot; Edexcel</p>
     <h1>Get your teen to an <em>A or A*</em> in A-Level Chemistry. Guaranteed.<sup>*</sup></h1>
     <p class="lede">Watch the short video, then book a free 30 minute call to see if the ChemMastery programme is the right fit for your teen.</p>
+    <p class="skip"><a href="#book">Book your free call</a></p>
     <div class="video" id="video"></div>
-    <p class="hint">Step 2: book your call below <span aria-hidden="true">&darr;</span></p>
+    <p class="hint"><a href="#book">Step 2: book your call below <span aria-hidden="true">&darr;</span></a></p>
   </div>
 </header>
 
@@ -168,8 +175,8 @@
 </footer>
 
 <div class="consent" id="consent" hidden role="dialog" aria-label="Cookies">
-  <p>We use a Meta cookie to measure how our adverts perform. Is that OK?</p>
-  <div><button type="button" id="c-no">No thanks</button><button type="button" class="yes" id="c-yes">That is fine</button></div>
+  <p>Can we use a Meta cookie to measure our adverts?</p>
+  <div><button type="button" id="c-no">No thanks</button><button type="button" class="yes" id="c-yes">OK</button></div>
 </div>
 
 <script src="/embed.js"></script>
@@ -194,6 +201,14 @@
     document.head.appendChild(s);
     window.fbq('init', id); window.fbq('track', 'PageView');
   }
+  // Count this visit against the ad it came from, for the report. A tally only: no cookies, nothing about the person.
+  (function countVisit() {
+    try {
+      var q = new URLSearchParams(location.search), b = { fromMeta: !!q.get('fbclid') };
+      ['utm_source', 'utm_campaign', 'utm_term', 'utm_content'].forEach(function (k) { if (q.get(k)) b[k] = q.get(k).slice(0, 120); });
+      fetch('/api/visit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b), keepalive: true }).catch(function () {});
+    } catch (e) {}
+  })();
   function choice() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function remember(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
 
@@ -203,9 +218,10 @@
     var c = choice(), box = document.getElementById('consent');
     if (c === 'yes') return loadPixel(cfg.pixelId);
     if (c === 'no') return;
-    box.hidden = false;
-    document.getElementById('c-yes').onclick = function () { remember('yes'); box.hidden = true; loadPixel(cfg.pixelId); };
-    document.getElementById('c-no').onclick = function () { remember('no'); box.hidden = true; };
+    box.hidden = false; document.body.classList.add('consent-open');
+    function close() { box.hidden = true; document.body.classList.remove('consent-open'); }
+    document.getElementById('c-yes').onclick = function () { remember('yes'); close(); loadPixel(cfg.pixelId); };
+    document.getElementById('c-no').onclick = function () { remember('no'); close(); };
   }).catch(function () { setVideo(''); });
 
   window.addEventListener('hsj-booked', function () {

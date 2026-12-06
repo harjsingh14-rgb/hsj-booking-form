@@ -177,7 +177,7 @@ test('report splits starts and bookings by campaign, ad set and ad, and counts u
     { step: 1, tracking: { fbclid: 'abc' } },
     { step: 1 },
   ]);
-  assert.deepEqual(s.totals, { started: 6, booked: 2, ended: 1, left: 3, rate: '33%' });
+  assert.deepEqual(s.totals, { visits: 0, startRate: '', started: 6, booked: 2, ended: 1, left: 3, rate: '33%' });
   assert.equal(s.untagged, 2);
   const ad = s.ads.find((x) => x.label === 'Mock grade' && x.sub === 'Parents UK / Book a Call');
   assert.deepEqual([ad.started, ad.booked, ad.ended, ad.left, ad.rate], [3, 1, 1, 1, '33%']);
@@ -237,6 +237,30 @@ test('report shows typed names for Meta ID numbers and lists people newest first
   const R = require('../lib/report');
   const html = R.page(s, R.range({}));
   assert.ok(html.includes('First Parent') && !html.includes('a@example.com') && !html.includes('7700900001'));
+});
+test('visits are counted for people, not link previews, and never block the page', async () => {
+  const visit = require('../api/visit');
+  assert.equal((await run(visit, { method: 'GET' })).status, 405);
+  const bot = await run(visit, { body: { utm_content: '123456' }, headers: { 'user-agent': 'facebookexternalhit/1.1' } });
+  assert.equal(bot.status, 200); assert.equal(bot.data.counted, false);
+  const person = await run(visit, { body: { utm_content: '123456', fromMeta: true }, headers: { 'user-agent': 'Mozilla/5.0 (iPhone)' } });
+  assert.equal(person.status, 200); assert.equal(person.data.counted, false, 'no Firebase in tests, so nothing is stored');
+});
+test('report shows visits and start rate per ad, including ads with visits but no starts', () => {
+  const ids = { utm_campaign: '111111', utm_term: '222222', utm_content: '333333' };
+  const s = report.summarise([{ step: 1, tracking: ids }, { step: 7, status: 'booked', tracking: ids }], { 333333: 'Video 1' }, [
+    { day: '2026-12-06', campaign: '111111', adset: '222222', ad: '333333', source: 'fb', fromMeta: true, count: 40 },
+    { day: '2026-12-06', campaign: '111111', adset: '222222', ad: '444444', source: 'fb', fromMeta: true, count: 10 },
+    { day: '2026-12-06', campaign: '', adset: '', ad: '', source: '', fromMeta: false, count: 5 },
+  ]);
+  assert.equal(s.totals.visits, 55); assert.equal(s.totals.startRate, '4%');
+  const v1 = s.ads.find((x) => x.label === 'Video 1'); assert.deepEqual([v1.visits, v1.started, v1.startRate], [40, 2, '5%']);
+  const v2 = s.ads.find((x) => x.label === '444444'); assert.deepEqual([v2.visits, v2.started, v2.startRate], [10, 0, '0%']);
+  assert.ok(s.ids.some((x) => x.id === '444444'), 'an ad seen only in visits can still be named');
+  assert.equal(s.campaigns.find((x) => x.label === 'Not from an ad').visits, 5);
+  const R = require('../lib/report');
+  assert.ok(R.page(s, R.range({})).includes('<th>Start rate</th>'));
+  assert.ok(R.page(report.summarise([], {}, [{ ad: '1', count: 3 }]), R.range({})).includes('<th>Visits</th>'), 'visits alone still show the report');
 });
 
 (async () => {
