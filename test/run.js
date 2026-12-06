@@ -286,6 +286,8 @@ test('known Meta ID numbers show as names without anyone typing them, and a type
   let s = report.summarise([{ step: 1, tracking: ids }], {});
   assert.equal(s.ads[0].label, 'Sep 26 Video Ad 1'); assert.equal(s.campaigns[0].label, 'Book a Call, Website');
   assert.ok(s.ids.every((x) => x.name), 'nothing left to name');
+  s = report.summarise([{ step: 7, status: 'booked', tracking: { utm_content: '120255060996670184' } }, { step: 1, tracking: { utm_content: '120255061590350184' } }], {});
+  assert.deepEqual(s.ads.map((x) => x.label).sort(), ['July 26 Video Ad 2', 'Sep 26 Video Ad 3']);
   s = report.summarise([{ step: 1, tracking: ids }], { '120255061548160184': 'Video 1' });
   assert.equal(s.ads[0].label, 'Video 1');
 });
