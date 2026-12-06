@@ -23,6 +23,14 @@ module.exports = async (req, res) => {
     let b = await readBody(req);
     if (typeof req.body === 'string' && !b.key) b = Object.fromEntries(new URLSearchParams(req.body));
     const r = report.range(b);
+    if (b.action === 'names') {
+      if (!key || !same(cookieOf(req), ticket(key))) { res.statusCode = 401; return res.end(report.loginPage({ range: r })); }
+      const map = {};
+      for (const [k, val] of Object.entries(b).slice(0, 400)) { const m = /^n_(\d{5,25})$/.exec(k); if (m) map[m[1]] = String(val || '').replace(/\s+/g, ' ').trim().slice(0, 120); }
+      try { await store.setAdNames(map); } catch (e) { console.error('ad names failed', e.message); }
+      res.statusCode = 303; res.setHeader('Location', '/api/report?from=' + r.from + '&to=' + r.to + '#ads');
+      return res.end();
+    }
     if (!key || !same(b.key || '', key)) { res.statusCode = 401; return res.end(report.loginPage({ range: r, error: true })); }
     res.setHeader('Set-Cookie', COOKIE + '=' + ticket(key) + ATTRS + '; Max-Age=604800');
     res.statusCode = 303; res.setHeader('Location', '/api/report?from=' + r.from + '&to=' + r.to);
@@ -31,11 +39,11 @@ module.exports = async (req, res) => {
 
   const r = report.range(q);
   if (!key || !same(cookieOf(req), ticket(key))) return res.end(report.loginPage({ range: r }));
-  let rows;
-  try { rows = await store.between(r.start, r.end); } catch (e) {
+  let rows; let names;
+  try { [rows, names] = await Promise.all([store.between(r.start, r.end), store.adNames()]); } catch (e) {
     console.error('report failed', e.message); res.statusCode = 502;
     return res.end(report.loginPage({ range: r }).replace('</form>', '</form><p>Could not read the data just now. Please try again.</p>'));
   }
-  res.end(report.page(rows ? report.summarise(rows) : null, r));
+  res.end(report.page(rows ? report.summarise(rows, names) : null, r));
 };
 module.exports.summarise = report.summarise;

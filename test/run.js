@@ -201,7 +201,7 @@ test('report breaks down answers, grade jump, day and time in UK time', () => {
   assert.equal(s.days[0].started, 2);
   assert.deepEqual(s.times.map((x) => x.label), ['9am to 12pm', '6pm to 9pm'], '08:30 UTC in July is 9:30 UK time');
 });
-test('report sign-in: right password sets a cookie that opens the report; no names on the page', async () => {
+test('report sign-in: right password sets a cookie that opens the report; no contact details on the page; ad names need sign-in', async () => {
   process.env.REPORT_KEY = 'secret';
   const r = await run(report, { body: { key: 'secret', from: '2026-11-01', to: '2026-11-30' } });
   assert.equal(r.status, 303); assert.equal(r.headers.Location, '/api/report?from=2026-11-01&to=2026-11-30');
@@ -212,7 +212,31 @@ test('report sign-in: right password sets a cookie that opens the report; no nam
   assert.ok(out.data.includes('Report password') && !out.data.includes('Firebase'));
   const R = require('../lib/report');
   const html = R.page(R.summarise([{ name: 'Test Parent', email: 'parent@example.com', step: 2, tracking: { utm_content: '<b>x</b>' } }]), R.range({}));
-  assert.ok(!html.includes('Test Parent') && !html.includes('parent@example.com') && html.includes('&lt;b&gt;x'));
+  assert.ok(html.includes('Test Parent') && !html.includes('parent@example.com') && html.includes('&lt;b&gt;x'));
+  const noCookie = await run(report, { body: { action: 'names', n_120255061548160184: 'Mock grade' } });
+  assert.equal(noCookie.status, 401);
+  const saved = await run(report, { body: { action: 'names', n_120255061548160184: 'Mock grade', from: '2026-12-01', to: '2026-12-06' }, headers: { cookie: c.split(';')[0] } });
+  assert.equal(saved.status, 303); assert.equal(saved.headers.Location, '/api/report?from=2026-12-01&to=2026-12-06#ads');
+});
+test('report shows typed names for Meta ID numbers and lists people newest first, without contact details', () => {
+  const ids = { utm_source: 'fb', utm_campaign: '120255060996660184', utm_term: '120255060996680184', utm_content: '120255061548160184' };
+  const rows = [
+    { name: 'First Parent', email: 'a@example.com', phone: '+447700900001', step: 1, createdAt: '2026-12-05T19:42:00.000Z', tracking: ids },
+    { name: 'Second Parent', step: 7, status: 'booked', createdAt: '2026-12-06T09:05:00.000Z', answers: { yearGroup: 'Year 13' }, tracking: ids },
+  ];
+  let s = report.summarise(rows, {});
+  assert.equal(s.ids.length, 3); assert.deepEqual(s.ids.map((x) => x.level), ['Ad', 'Ad set', 'Campaign']);
+  assert.equal(s.ads[0].label, '120255061548160184');
+  s = report.summarise(rows, { '120255061548160184': 'Mock grade video', '120255060996660184': 'Book a Call' });
+  assert.equal(s.ads[0].label, 'Mock grade video'); assert.equal(s.ads[0].sub, '120255060996680184 / Book a Call');
+  assert.equal(s.campaigns[0].label, 'Book a Call'); assert.equal(s.ids.find((x) => x.level === 'Ad').name, 'Mock grade video');
+  assert.deepEqual(s.people.map((x) => [x.name, x.when, x.reached, x.outcome, x.ad]), [
+    ['Second Parent', 'Sun 6 Dec, 9:05am', 'Booked', 'Booked a call', 'Mock grade video'],
+    ['First Parent', 'Sat 5 Dec, 7:42pm', 'Gave contact details', 'Left part way', 'Mock grade video'],
+  ]);
+  const R = require('../lib/report');
+  const html = R.page(s, R.range({}));
+  assert.ok(html.includes('First Parent') && !html.includes('a@example.com') && !html.includes('7700900001'));
 });
 
 (async () => {

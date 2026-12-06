@@ -6,7 +6,7 @@ Read README.md first for what the form does. This file holds the context that is
 
 - Owner: Harj, HSJ Tuition (A-Level Chemistry tutoring, sub-brand ChemMastery). Agency: KST. Appointment setter: Neha.
 - Live at https://book.hsjtuition.co.uk. Vercel (Pro) auto-deploys on push to `main` of `harjsingh14-rgb/hsj-booking-form`.
-- Push with `git -c push.negotiate=true push origin main`. Run `npm test` first (21 tests, fake GrowthPilot).
+- Push with `git -c push.negotiate=true push origin main`. Run `npm test` first (22 tests, fake GrowthPilot).
 - Harj is not a developer. Explain in plain English, keep replies short, use tables, and never use em dashes.
 
 ## Rules
