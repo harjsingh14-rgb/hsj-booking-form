@@ -259,8 +259,27 @@ test('report shows visits and start rate per ad, including ads with visits but n
   assert.ok(s.ids.some((x) => x.id === '444444'), 'an ad seen only in visits can still be named');
   assert.equal(s.campaigns.find((x) => x.label === 'Not from an ad').visits, 5);
   const R = require('../lib/report');
-  assert.ok(R.page(s, R.range({})).includes('<th>Start rate</th>'));
+  assert.ok(R.page(s, R.range({})).includes('<th>Visits that gave details</th>'));
   assert.ok(R.page(report.summarise([], {}, [{ ad: '1', count: 3 }]), R.range({})).includes('<th>Visits</th>'), 'visits alone still show the report');
+});
+test('report summary is in plain English and the copy for KST never includes names', () => {
+  const R = require('../lib/report');
+  const tag = (ad) => ({ utm_source: 'meta', utm_campaign: 'Book a Call', utm_term: 'Parents', utm_content: ad });
+  const rows = [
+    { name: 'First Parent', step: 1, tracking: tag('Video 1') }, { name: 'Second Parent', step: 1, tracking: tag('Video 1') },
+    { name: 'Third Parent', step: 7, status: 'booked', tracking: tag('Video 1') }, { name: 'Fourth Parent', step: 4, status: 'disqualified', dqReason: 'invest', tracking: tag('Video 2') },
+  ];
+  const s = report.summarise(rows, {}, [{ campaign: 'Book a Call', adset: 'Parents', ad: 'Video 1', source: 'meta', count: 60 }, { campaign: 'Book a Call', adset: 'Parents', ad: 'Video 3', source: 'meta', count: 25 }]);
+  const p = R.plain(s, { from: '2026-12-06', to: '2026-12-07' });
+  assert.equal(p.lines[0], '85 visits to the booking page. 4 people gave their details (5% of visits) and 1 booked a call (25% of those who gave details).');
+  assert.ok(p.lines.includes('Most bookings came from "Video 1": 1 booked out of 3 people who gave details.'));
+  assert.ok(p.lines.includes('"Video 3" had 25 visits but nobody gave their details.'));
+  assert.ok(p.lines.includes('The biggest drop is after giving their details, before the questions about their teen: 2 of 4 stopped there.'));
+  assert.ok(p.copy.startsWith('Booking form, 6 Dec 2026 to 7 Dec 2026') && p.copy.includes('- Video 1: 60 visits, 3 gave details, 1 booked'));
+  assert.ok(!/Parent/.test(p.copy), 'no names in the copy');
+  const withIds = R.plain(report.summarise([{ step: 1, tracking: { utm_content: '120255061548160184' } }], {}, []), { from: '2026-12-06', to: '2026-12-06' });
+  assert.ok(withIds.lines.some((x) => x.startsWith('Some ads show as ID numbers')) && !withIds.copy.includes('Name them under Ads'));
+  assert.ok(!p.copy.includes('\u2014') && !p.lines.join(' ').includes('\u2014'), 'no em dashes');
 });
 
 (async () => {
