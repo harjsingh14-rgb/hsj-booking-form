@@ -203,6 +203,8 @@ test('report breaks down answers, grade jump, day and time in UK time', () => {
 });
 test('report sign-in: right password sets a cookie that opens the report; no contact details on the page; ad names need sign-in', async () => {
   process.env.REPORT_KEY = 'secret';
+  const login = await run(report, { method: 'GET', url: '/api/report' });
+  assert.ok(String(login.data).includes('<p id="caps" class="note" hidden>Caps Lock is on.</p>'), 'sign-in page warns about Caps Lock');
   const r = await run(report, { body: { key: 'secret', from: '2026-11-01', to: '2026-11-30' } });
   assert.equal(r.status, 303); assert.equal(r.headers.Location, '/api/report?from=2026-11-01&to=2026-11-30');
   const c = r.headers['Set-Cookie']; assert.match(c, /^hsj_report=[a-f0-9]{64}; Path=\/api\/report; HttpOnly; Secure/);
