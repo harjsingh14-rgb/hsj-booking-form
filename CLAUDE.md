@@ -26,7 +26,7 @@ What already exists:
 | UTM and fbclid capture | `public/embed.js` (`keep` list), `public/form/index.html` (`tracking()`), `api/lead.js` | Stored with each lead |
 | Per-lead record (step reached, answers, status, dqReason) | `lib/store.js` (Firestore) | Working if `FIREBASE_SERVICE_ACCOUNT` is set in Vercel. Check this first |
 | Report | `api/report.js` + `lib/report.js` at `/api/report`, password `REPORT_KEY` | Date range; by ad, ad set, campaign, source; answer breakdowns; day and time; funnel |
-| Meta pixel | Dataset "HSJ Tuition", ID 1188195826961883 | Browser PageView and Schedule working. Conversions API token is NOT set (pixel sits under Harj's personal ad account, no business portfolio), so server events are off |
+| Meta pixel | Dataset "HSJ Tuition", ID 1188195826961883 | Browser PageView and Schedule fire only after cookie consent (most visitors skip the bar). Server Schedule events are ON since 9 Dec 2026: `META_ACCESS_TOKEN` is set in Vercel, after ad account 594545389225874 was claimed into the "hsjtuition" business portfolio (permanent; KST Marketing is a partner there). The report shows on/off under the date bar. Not yet confirmed with a real booking in Events Manager |
 
 What to build, in rough order:
 
