@@ -293,6 +293,16 @@ test('known Meta ID numbers show as names without anyone typing them, and a type
   s = report.summarise([{ step: 1, tracking: ids }], { '120255061548160184': 'Video 1' });
   assert.equal(s.ads[0].label, 'Video 1');
 });
+test('report says whether bookings reach Meta from the server, without showing the token', () => {
+  const R = require('../lib/report');
+  const s = report.summarise([{ step: 1, tracking: {} }], {}, []);
+  delete process.env.META_ACCESS_TOKEN; process.env.META_PIXEL_ID = '123456';
+  assert.ok(R.page(s, R.range({})).includes('from the server: <b>off</b>'));
+  process.env.META_ACCESS_TOKEN = 'tok_secret_value';
+  const on = R.page(s, R.range({}));
+  assert.ok(on.includes('from the server: <b>on</b>') && !on.includes('tok_secret_value'));
+  delete process.env.META_ACCESS_TOKEN; delete process.env.META_PIXEL_ID;
+});
 
 (async () => {
   let failed = 0;
